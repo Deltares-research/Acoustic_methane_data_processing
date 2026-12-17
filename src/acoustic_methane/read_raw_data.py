@@ -89,12 +89,23 @@ def process_raw_file(
         )
 
     range_values = sv_dataset["echo_range"].isel(ping_time=0, channel=0).data
+    
+    # Handle NaN values in range coordinates
+    import numpy as np
+    valid_range_mask = ~np.isnan(range_values)
+    if not valid_range_mask.any():
+        raise ValueError("No valid range values found in echo_range data")
+    
+    # Create the coordinate and swap dimensions
     sv_dataset = sv_dataset.assign_coords(
         range=("range_sample", range_values)
     ).swap_dims({"range_sample": "range"})
     sv_dataset["range"] = sv_dataset["range"].assign_attrs(
         {"long_name": "range", "units": "meter"}
     )
+    
+    # Select only valid range values (drop NaN indices)
+    sv_dataset = sv_dataset.isel(range=valid_range_mask)
 
     sv_data = sv_dataset["Sv"]
     plot_options: dict[str, object] = {
@@ -103,14 +114,14 @@ def process_raw_file(
         "vmax": 80,
         "figsize": (12, 4),
         "cmap": "ep.ek500",
-        "yincrease": False,
     }
     if channel is None:
         plot_options["row"] = "channel"
     else:
         sv_data = sv_data.sel(channel=channel, drop=True)
 
-    sv_data.plot(**plot_options)
+    sv_data = sv_data.sortby("range", ascending=True)
+    sv_data.plot.pcolormesh(**plot_options)
 
     figure = plt.gcf()
     start_time = sv_dataset["ping_time"].min().values

@@ -1,8 +1,8 @@
 project:
   name: acoustic-methane
 paths:
-  raw_data: 'P:\11212489-008-acoustic-ch4-test\experiment_data\261021_wc_experiment_01'
-  processed_data: 'P:\11212489-008-acoustic-ch4-test\data_processing\converted_files_261021_wc_experiment_01'
+  raw_data: 'P:\11212489-008-acoustic-ch4-test\experiment_data\261110_wc_experiment_02'
+  processed_data: 'P:\11212489-008-acoustic-ch4-test\data_processing\converted_files_261110_wc_experiment_02'
 raw_processing:
   discovery_mode: experiment_ek80
   recursive: true
@@ -10,6 +10,6 @@ raw_processing:
   waveform_mode: BB
   encode_mode: complex
   plot_duration_minutes: 1
-  range_limits_m: [2.2, 2.5]
+  range_limits_m: [1.8, 2.1]
 detection:
   threshold: 0.8
